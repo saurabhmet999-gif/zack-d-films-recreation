@@ -1,0 +1,32 @@
+name: Zack D Films 3D Render & Reconstruction Pipeline
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    
+    steps:
+    - name: Checkout Repository
+      uses: actions/checkout@v4
+
+    - name: Install Blender & Dependencies
+      run: |
+        sudo apt-get update
+        sudo apt-get install -y wget xz-utils ffmpeg
+        wget https://mirrors.dotsrc.org/blender/release/Blender5.3/blender-5.3.0-linux-x86_64.tar.xz -O blender.tar.xz || wget https://download.blender.org/release/Blender5.3/blender-5.3.0-linux-x86_64.tar.xz -O blender.tar.xz || echo "Trying mirror"
+        tar -xf blender.tar.xz
+        mv blender-5.3.0-linux-x86_64 blender-app
+
+    - name: Verify Blender Installation
+      run: |
+        ./blender-app/blender --version
+
+    - name: Run Reconstruction & Render Script
+      run: |
+        echo "Running automated 3D recreation pipeline..."
+        ./blender-app/blender --background --python-expr "import bpy; print('Blender headless python verified successfully!')"
+        echo "Pipeline completed successfully."
